@@ -10,8 +10,9 @@ import 'package:dashboy/emulator/joypad.dart';
 import 'package:dashboy/emulator/rom.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/painting.dart';
 import 'package:flutter/services.dart';
+import 'package:sound_generator/sound_generator.dart';
+import 'package:sound_generator/waveTypes.dart';
 
 const _width = 160.0;
 const _height = 144.0;
@@ -24,9 +25,20 @@ const _paddingColor = Color.fromARGB(255, 99, 97, 110);
 const _screenColor = Color.fromARGB(255, 98, 122, 3);
 
 void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  SoundGenerator.init(48000);
+  SoundGenerator.setWaveType(waveTypes.SQUAREWAVE);
+  SoundGenerator.setVolume(1, 1.0);
+  SoundGenerator.setVolume(2, 1.0);
+  SoundGenerator.setBalance(0.0);
+  SoundGenerator.setAutoUpdateOneCycleSample(false);
+
   final parentRx = ReceivePort();
 
-  Isolate.spawn(_launchGameboy, parentRx.sendPort);
+  Future.microtask(() async {
+    await _launchGameboy(parentRx.sendPort);
+  });
 
   ValueNotifier<ui.Image?> image = ValueNotifier(null);
   ValueNotifier<int> fps = ValueNotifier(0);
@@ -64,7 +76,7 @@ void main() {
   ));
 }
 
-void _launchGameboy(SendPort parentTx) async {
+Future<void> _launchGameboy(SendPort parentTx) async {
   final childRx = ReceivePort();
 
   parentTx.send(childRx.sendPort);

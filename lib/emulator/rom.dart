@@ -15,6 +15,8 @@ enum MbcType {
   mbc3,
   mbc3Ram,
   mbc3RamBattery,
+  mbc3TimerRamBattery,
+  mbc5Ram,
 }
 
 extension MbcTypeExt on MbcType {
@@ -36,6 +38,8 @@ extension MbcTypeExt on MbcType {
         return MbcType.romRam;
       case 0x09:
         return MbcType.romRamBattery;
+      case 0x10:
+        return MbcType.mbc3TimerRamBattery;
       case 0x0b:
         return MbcType.mmm01;
       case 0x0c:
@@ -48,6 +52,8 @@ extension MbcTypeExt on MbcType {
         return MbcType.mbc3Ram;
       case 0x13:
         return MbcType.mbc3RamBattery;
+      case 0x1A:
+        return MbcType.mbc5Ram;
       default:
         throw ArgumentError.value(u8);
     }
