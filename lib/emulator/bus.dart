@@ -1,3 +1,4 @@
+import 'package:dashboy/emulator/apu.dart';
 import 'package:dashboy/emulator/joypad.dart';
 import 'package:dashboy/emulator/mbc.dart';
 import 'package:dashboy/emulator/ppu.dart';
@@ -20,6 +21,7 @@ class Bus {
   Bus(this.ppu, this.mbc);
 
   Ppu ppu = Ppu();
+  Apu apu = Apu();
   Joypad joypad = Joypad();
   Timer timer = Timer();
 
@@ -34,6 +36,7 @@ class Bus {
 
   void tick() {
     ppu.tick();
+    apu.tick();
     timer.tick();
   }
 
@@ -78,6 +81,28 @@ class Bus {
     if (0xFF06 == addr) return timer.readTma();
     if (0xFF07 == addr) return timer.readTac();
     if (0xFF0F == addr) return readIrq();
+    if (0xFF10 == addr) return apu.readChannel1Sweep();
+    if (0xFF11 == addr) return apu.readChannel1SoundLengthWavePattern();
+    if (0xFF12 == addr) return apu.readChannel1VolumeEnvelope();
+    if (0xFF13 == addr) return apu.readChannel1FrequencyLow();
+    if (0xFF14 == addr) return apu.readChannel1FrequencyHigh();
+    if (0xFF16 == addr) return apu.readChannel2SoundLengthWavePattern();
+    if (0xFF17 == addr) return apu.readChannel2VolumeEnvelope();
+    if (0xFF18 == addr) return apu.readChannel2FrequencyLow();
+    if (0xFF19 == addr) return apu.readChannel2FrequencyHigh();
+    if (0xFF1A == addr) return apu.readChannel3SoundOnOff();
+    if (0xFF1B == addr) return apu.readChannel3SoundLength();
+    if (0xFF1C == addr) return apu.readChannel3SelectOutputLevel();
+    if (0xFF1D == addr) return apu.readChannel3FrequencyLow();
+    if (0xFF1E == addr) return apu.readChannel3FrequencyHigh();
+    if (0xFF20 == addr) return apu.readChannel4SoundLength();
+    if (0xFF21 == addr) return apu.readChannel4VolumeEnvelope();
+    if (0xFF22 == addr) return apu.readChannel4PolynomialCounter();
+    if (0xFF23 == addr) return apu.readChannel4CounterConsecutive();
+    if (0xFF24 == addr) return apu.readChannelControl();
+    if (0xFF25 == addr) return apu.readSelectionOfSoundOutputTerminal();
+    if (0xFF26 == addr) return apu.readSoundOnOff();
+    if (0xFF30 <= addr && addr <= 0xFF3F) return apu.readWavePattern(addr);
     if (0xFF40 == addr) return ppu.readLcdControl();
     if (0xFF41 == addr) return ppu.readLcdStatus();
     if (0xFF42 == addr) return ppu.readScrollY();
@@ -170,6 +195,69 @@ class Bus {
     }
     if (0xFF0F == addr) {
       writeIrq(val);
+    }
+    if (0xFF10 == addr) {
+      apu.writeChannel1Sweep(val);
+    }
+    if (0xFF11 == addr) {
+      apu.writeChannel1SoundLengthWavePattern(val);
+    }
+    if (0xFF12 == addr) {
+      apu.writeChannel1VolumeEnvelope(val);
+    }
+    if (0xFF13 == addr) {
+      apu.writeChannel1FrequencyLow(val);
+    }
+    if (0xFF14 == addr) {
+      apu.writeChannel1FrequencyHigh(val);
+    }
+    if (0xFF16 == addr) {
+      apu.writeChannel2SoundLengthWavePattern(val);
+    }
+    if (0xFF17 == addr) {
+      apu.writeChannel2VolumeEnvelope(val);
+    }
+    if (0xFF18 == addr) {
+      apu.writeChannel2FrequencyLow(val);
+    }
+    if (0xFF19 == addr) {
+      apu.writeChannel2FrequencyHigh(val);
+    }
+    if (0xFF1A == addr) {
+      apu.writeChannel3SoundOnOff(val);
+    }
+    if (0xFF1B == addr) {
+      apu.writeChannel3SoundLength(val);
+    }
+    if (0xFF1C == addr) {
+      apu.writeChannel3SelectOutputLevel(val);
+    }
+    if (0xFF1D == addr) {
+      apu.writeChannel3FrequencyLow(val);
+    }
+    if (0xFF1E == addr) {
+      apu.writeChannel3FrequencyHigh(val);
+    }
+    if (0xFF20 == addr) {
+      apu.writeChannel4SoundLength(val);
+    }
+    if (0xFF21 == addr) {
+      apu.writeChannel4VolumeEnvelope(val);
+    }
+    if (0xFF22 == addr) {
+      apu.writeChannel4PolynomialCounter(val);
+    }
+    if (0xFF23 == addr) {
+      apu.writeChannel4CounterConsecutive(val);
+    }
+    if (0xFF24 == addr) {
+      apu.writeChannelControl(val);
+    }
+    if (0xFF25 == addr) {
+      apu.writeSelectionOfSoundOutputTerminal(val);
+    }
+    if (0xFF26 == addr) {
+      apu.writeSoundOnOff(val);
     }
     if (0xFF40 == addr) {
       ppu.writeLcdControl(val);

@@ -55,6 +55,16 @@ class BitFieldU8 {
     return values[offset]!;
   }
 
+  List<Bit> valueRange(int offset, int length) {
+    assert(0 <= offset && offset + length < 8);
+    return List.generate(length, (index) => values[offset + index]!);
+  }
+
+  void setU8(int u8) {
+    values = Map.fromEntries(
+        List.generate(8, (i) => MapEntry(i, Bit.fromU8(u8, i))));
+  }
+
   int toU8() => List.generate(8, (i) => oneHot(values[i]!.val, i))
       .fold(0, (acc, val) => acc | val);
 }
@@ -98,5 +108,28 @@ extension IntExt on int {
     if (!isSet(this, 7)) return this;
 
     return this - 0x0100;
+  }
+}
+
+extension BitsExt on List<Bit> {
+  void set(int value) {
+    int current = value;
+    for (final bit in this) {
+      if (current & 1 == 1) {
+        bit.set();
+      } else {
+        bit.reset();
+      }
+      current >>= 1;
+    }
+  }
+
+  int get() {
+    int current = 0;
+    for (final bit in reversed) {
+      current <<= 1;
+      current |= bit.val ? 1 : 0;
+    }
+    return current;
   }
 }
